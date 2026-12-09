@@ -18,122 +18,110 @@ from data import COLS, fetch_dataset
 # ==========================================
 
 st.set_page_config(
-    page_title="Bangkok Weather & PM2.5",
-    page_icon="🌤️",
+    page_title="Bangkok Air Quality",
+    page_icon="🌫️",
     layout="wide"
 )
 
 
 # ==========================================
-# 2. WEATHER THEME CSS
+# 2. CSS THEME - LIGHT AIR QUALITY
 # ==========================================
 
-st.markdown(textwrap.dedent("""
+st.markdown("""
 <style>
 
-/* พื้นหลังท้องฟ้าสีฟ้าไล่เฉด */
+/* พื้นหลังหลัก */
 .stApp {
-    background:
-        radial-gradient(
-            circle at 10% 10%,
-            rgba(255,255,255,0.85),
-            transparent 35%
-        ),
-        linear-gradient(
-            135deg,
-            #b9e7ff 0%,
-            #d9f2ff 45%,
-            #a6d9f5 100%
-        );
-
+    background: linear-gradient(
+        135deg,
+        #EAF6FC 0%,
+        #F7FBFD 50%,
+        #E5F1F7 100%
+    );
     background-attachment: fixed;
 }
 
-/* จัดพื้นที่เว็บไซต์ */
+/* พื้นที่เนื้อหา */
 .block-container {
+    max-width: 1450px;
     padding-top: 2rem;
     padding-bottom: 2rem;
-    max-width: 1450px;
 }
 
 /* Header */
 .hero {
     background: linear-gradient(
         120deg,
-        #2476ad,
-        #299bc2,
-        #48b6c9
+        #D5EDF8,
+        #E8F6FC
     );
-
-    padding: 35px;
-    border-radius: 24px;
-    color: white;
-    margin-bottom: 28px;
-
-    box-shadow: 0 10px 30px rgba(36,118,173,0.22);
+    padding: 32px;
+    border-radius: 22px;
+    border: 1px solid #D1E7F1;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 20px rgba(75,120,145,0.08);
 }
 
 .hero h1 {
-    color: white !important;
+    color: #245878 !important;
     font-size: 36px;
     font-weight: 800;
-    margin: 0 0 15px 0;
+    margin: 0 0 12px 0;
 }
 
 .hero p {
-    color: #e8f8ff;
+    color: #52758B;
     font-size: 15px;
     margin: 8px 0;
 }
 
 /* การ์ดตัวเลข */
 div[data-testid="stMetric"] {
-    background: rgba(255,255,255,0.96);
-    padding: 22px;
+    background: #FFFFFF;
+    border: 1px solid #DCEAF1;
     border-radius: 18px;
-    border: 1px solid #d6edfa;
-
-    box-shadow: 0 5px 18px rgba(45,120,170,0.10);
-
+    padding: 22px;
+    box-shadow: 0 4px 15px rgba(75,120,145,0.08);
     transition: 0.2s;
 }
 
 div[data-testid="stMetric"]:hover {
     transform: translateY(-3px);
-    box-shadow: 0 9px 22px rgba(45,120,170,0.17);
+    box-shadow: 0 8px 20px rgba(75,120,145,0.13);
 }
 
 div[data-testid="stMetricLabel"] {
-    color: #64849b;
+    color: #64849B;
     font-weight: 600;
 }
 
 div[data-testid="stMetricValue"] {
-    color: #15517c;
+    color: #246B91;
     font-weight: 800;
 }
 
 /* หัวข้อ */
 h1, h2, h3 {
-    color: #174d70;
+    color: #315D78;
     font-weight: 750;
 }
 
 h2 {
-    border-left: 5px solid #39a9ce;
+    border-left: 5px solid #58B4D8;
     padding-left: 12px;
     margin-top: 25px;
 }
 
 /* Tabs */
 button[data-baseweb="tab"] {
-    font-weight: 700;
-    color: #47758f;
+    color: #52758B;
+    font-weight: 650;
     padding: 12px 20px;
 }
 
 button[data-baseweb="tab"][aria-selected="true"] {
-    color: #087eaa;
+    color: #1686B5;
 }
 
 /* กล่องแจ้งเตือน */
@@ -143,10 +131,10 @@ div[data-testid="stAlert"] {
 
 /* ตาราง */
 div[data-testid="stDataFrame"] {
-    background: white;
+    background: #FFFFFF;
     border-radius: 15px;
+    border: 1px solid #DCEAF1;
     overflow: hidden;
-    border: 1px solid #d6edfa;
 }
 
 /* ช่องกรอกข้อมูล */
@@ -155,34 +143,35 @@ div[data-baseweb="select"] {
     border-radius: 10px;
 }
 
+/* Slider */
+div[data-testid="stSlider"] {
+    background: rgba(255,255,255,0.65);
+    padding: 12px;
+    border-radius: 12px;
+}
+
 /* เส้นแบ่ง */
 hr {
-    border-color: #c6e5f4;
+    border-color: #D6E7EF;
 }
 
 /* Footer */
 .footer {
     text-align: center;
-    color: #557d96;
+    color: #64849B;
     font-size: 13px;
     padding: 25px;
     margin-top: 35px;
 }
 
-/* คำอธิบาย */
-div[data-testid="stCaptionContainer"] {
-    color: #587b91;
-}
-
 /* Responsive */
 @media (max-width: 768px) {
-
     .hero {
-        padding: 23px;
+        padding: 22px;
     }
 
     .hero h1 {
-        font-size: 26px;
+        font-size: 27px;
     }
 
     .block-container {
@@ -192,17 +181,17 @@ div[data-testid="stCaptionContainer"] {
 }
 
 </style>
-"""), unsafe_allow_html=True)
+""", unsafe_allow_html=True)
 
 
 # ==========================================
 # 3. HEADER
 # ==========================================
 
-st.markdown(textwrap.dedent("""
+st.markdown("""
 <div class="hero">
 
-<h1>🌤️ Bangkok Weather</h1>
+<h1>🌫️ Bangkok Air Quality</h1>
 
 <p style="font-size:22px; font-weight:700;">
 ระบบพยากรณ์ค่าฝุ่น PM2.5 ล่วงหน้า 1 วัน
@@ -221,7 +210,7 @@ LSTM • GRU • Moving Average • Naive
 </p>
 
 </div>
-"""), unsafe_allow_html=True)
+""", unsafe_allow_html=True)
 
 
 # ==========================================
@@ -246,7 +235,6 @@ today = datetime.now(
 
 @st.cache_data(ttl=3600)
 def recent(day):
-
     return fetch_dataset(
         day - timedelta(days=45),
         day - timedelta(days=1),
@@ -280,11 +268,9 @@ def level(v):
 # ==========================================
 
 try:
-
     rec = recent(today).asfreq("D").ffill()
 
 except Exception:
-
     st.error("ดึงข้อมูลไม่สำเร็จ โปรดลองใหม่ภายหลัง")
     st.stop()
 
@@ -293,7 +279,6 @@ w = meta["window"]
 cols = meta["features"]
 
 if len(rec) < w + 5:
-
     st.error("ข้อมูลย้อนหลังไม่พอสำหรับพยากรณ์")
     st.stop()
 
@@ -318,7 +303,6 @@ if os.path.exists("dataset_bangkok.csv"):
     ]).asfreq("D").ffill()
 
 else:
-
     df = rec
 
 
@@ -393,21 +377,18 @@ def period(day):
     d_test = hist.index[int(n * 0.85)]
 
     if day < d_val:
-
         return (
             "warning",
             "ช่วงข้อมูลฝึก (train): โมเดลเคยเห็นช่วงนี้ตอนเทรน ผลจึงดูดีเกินจริง"
         )
 
     if day < d_test:
-
         return (
             "info",
             "ช่วง validation: ใช้เลือกโมเดลและปรับการหยุดเทรน"
         )
 
     if day <= hist.index[-1]:
-
         return (
             "success",
             "ช่วงทดสอบ (test): โมเดลไม่เคยเห็นตอนเทรน ใช้ประเมินผลได้"
@@ -424,7 +405,7 @@ def period(day):
 # ==========================================
 
 tab1, tab2, tab3 = st.tabs([
-    "🌤️ พยากรณ์",
+    "🌫️ พยากรณ์",
     "📊 ผลการทดลอง",
     "ℹ️ เกี่ยวกับโครงงาน"
 ])
@@ -457,14 +438,14 @@ with tab1:
 
     st.divider()
 
-    # OVERVIEW
+    # ภาพรวมข้อมูล
 
     st.subheader("🌥️ ภาพรวมคุณภาพอากาศ")
 
     a, b, c, d = st.columns(4)
 
     a.metric(
-        f"AI Forecast ({sel:%d/%m/%Y})",
+        f"โมเดลพยากรณ์ {sel:%d/%m/%Y}",
         f"{pred:.1f} µg/m³"
     )
 
@@ -481,7 +462,7 @@ with tab1:
     )
 
     d.metric(
-        "ความคลาดเคลื่อน",
+        "ความคลาดเคลื่อนของโมเดล",
         f"{abs(actual-pred):.1f} µg/m³"
         if has_actual
         else f"±{test['MAE']:.1f} µg/m³"
@@ -499,18 +480,17 @@ with tab1:
     tag = period(sel)
 
     if tag:
-
         getattr(st, tag[0])(tag[1])
 
     st.divider()
 
-    # ORIGINAL LINE CHART
+    # กราฟเปรียบเทียบ
 
     st.subheader("📈 กราฟเปรียบเทียบค่าฝุ่น PM2.5")
 
     st.caption(
-        "เปรียบเทียบค่าฝุ่นจริง ค่าที่โมเดลพยากรณ์ "
-        "และค่า Naive ในแต่ละวัน"
+        "เปรียบเทียบค่าจริง โมเดลพยากรณ์ และ Naive "
+        "เพื่อดูแนวโน้มค่าฝุ่นในแต่ละวัน"
     )
 
     max_days = (sel - bt.index[0]).days
@@ -525,7 +505,6 @@ with tab1:
         )
 
     else:
-
         days = max_days
 
     win = bt.loc[
@@ -541,17 +520,20 @@ with tab1:
 
     win["เกณฑ์มาตรฐาน 37.5"] = 37.5
 
-    # กราฟเดิมของ Streamlit
-    st.line_chart(win, height=350)
+    # ใช้กราฟเดิม
+    st.line_chart(
+        win,
+        height=350
+    )
 
     st.caption(
-        "เส้นเกณฑ์ 37.5 µg/m³ ใช้เป็นระดับอ้างอิง "
-        "สำหรับการเริ่มมีผลกระทบต่อสุขภาพ"
+        "เส้น 37.5 µg/m³ เป็นเกณฑ์อ้างอิง "
+        "สำหรับระดับที่เริ่มมีผลกระทบต่อสุขภาพ"
     )
 
     st.divider()
 
-    # ERROR METRICS
+    # ความคลาดเคลื่อน
 
     done = win.dropna(subset=["ค่าจริง"])
 
@@ -575,15 +557,9 @@ with tab1:
 
         m1, m2, m3, m4 = st.columns(4)
 
-        m1.metric(
-            "MAE โมเดล",
-            f"{e_m.mean():.2f}"
-        )
+        m1.metric("MAE โมเดล", f"{e_m.mean():.2f}")
 
-        m2.metric(
-            "MAE Naive",
-            f"{e_n.mean():.2f}"
-        )
+        m2.metric("MAE Naive", f"{e_n.mean():.2f}")
 
         m3.metric(
             "RMSE โมเดล",
@@ -597,10 +573,6 @@ with tab1:
 
         st.subheader("📊 กราฟความคลาดเคลื่อนรายวัน")
 
-        st.caption(
-            "แสดงความแตกต่างระหว่างค่าจริงกับค่าที่พยากรณ์"
-        )
-
         # กราฟเดิม
         st.line_chart(
             pd.DataFrame({
@@ -610,23 +582,22 @@ with tab1:
             height=280
         )
 
-        st.info(
+        st.caption(
             f"โมเดลแม่นกว่า Naive ใน "
             f"{(e_m < e_n).mean() * 100:.0f}% "
             f"ของวันที่แสดง | {len(done)} วัน "
-            "ตัวเลขนี้ขึ้นกับช่วงที่เลือก "
             "ผลประเมินหลักอยู่ในแท็บผลการทดลอง"
         )
 
     st.divider()
 
-    # INPUT DATA
+    # ข้อมูลย้อนหลัง
 
     st.subheader("📋 ข้อมูลย้อนหลังที่ใช้ในการพยากรณ์")
 
     st.caption(
         "แสดงข้อมูล 7 วันก่อนวันที่เลือก "
-        "ซึ่งเป็นข้อมูลที่ใช้ประกอบการพยากรณ์"
+        "ซึ่งเป็นข้อมูลที่โมเดลนำไปใช้ทำนาย"
     )
 
     wt = df.loc[
@@ -681,11 +652,6 @@ with tab2:
 
     st.subheader("📋 ตารางเปรียบเทียบผลการทดลอง")
 
-    st.caption(
-        "แสดงค่าความคลาดเคลื่อนของทุกวิธี "
-        "ทั้งชุด Validation และชุดทดสอบ"
-    )
-
     st.dataframe(
         res.round(2),
         use_container_width=True
@@ -725,11 +691,6 @@ with tab2:
 
         st.subheader("📈 ค่าจริงกับค่าพยากรณ์บนชุดทดสอบ")
 
-        st.caption(
-            "ภาพแสดงผลการพยากรณ์เทียบกับข้อมูลจริง "
-            "ในช่วงทดสอบของโมเดล"
-        )
-
         st.image(
             "test_forecast.png",
             use_container_width=True
@@ -744,7 +705,7 @@ with tab3:
 
     st.subheader("ℹ️ เกี่ยวกับโครงงาน")
 
-    st.markdown(textwrap.dedent("""
+    st.markdown("""
 ### 🌫️ ปัญหาและความสำคัญ
 
 ฝุ่น PM2.5 ส่งผลกระทบต่อสุขภาพของประชาชน
@@ -804,21 +765,21 @@ PM2.5 และสภาพอากาศ ได้แก่ อุณหภู
 
 โมเดลอาจพลาดเหตุการณ์ที่ค่าฝุ่นเพิ่มสูงขึ้น
 อย่างกะทันหันได้
-"""))
+""")
 
 
 # ==========================================
 # 12. FOOTER
 # ==========================================
 
-st.markdown(textwrap.dedent("""
+st.markdown("""
 <hr>
 
 <div class="footer">
-🌤️ Bangkok Weather & PM2.5 Forecast
-<br>
-AI & Sequential Learning Project
-<br>
-Educational Purpose Only © 2026
+    🌫️ Bangkok Air Quality Dashboard
+    <br>
+    AI & Sequential Learning Project
+    <br>
+    Educational Purpose Only © 2026
 </div>
-"""), unsafe_allow_html=True)
+""", unsafe_allow_html=True)
