@@ -1,6 +1,7 @@
 
 import json
 import os
+import textwrap
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -13,11 +14,11 @@ from data import COLS, fetch_dataset
 
 
 # ==========================================
-# 1. PAGE CONFIGURATION
+# 1. PAGE CONFIG
 # ==========================================
 
 st.set_page_config(
-    page_title="Bangkok PM2.5 Forecast",
+    page_title="Bangkok Air Quality",
     page_icon="🌫️",
     layout="wide"
 )
@@ -27,33 +28,23 @@ st.set_page_config(
 # 2. CUSTOM CSS
 # ==========================================
 
-st.markdown("""
+st.markdown(textwrap.dedent("""
 <style>
-
-/* Main background */
 .stApp {
     background: linear-gradient(
-        135deg,
-        #f0f7ff 0%,
-        #f8fbff 55%,
-        #eaf6f7 100%
+        135deg, #f0f7ff, #f8fbff, #eaf6f7
     );
 }
 
-/* Main container */
 .block-container {
     padding-top: 2rem;
     padding-bottom: 2rem;
     max-width: 1450px;
 }
 
-/* Hero header */
 .hero {
     background: linear-gradient(
-        120deg,
-        #102c54,
-        #176b87,
-        #159b9b
+        120deg, #102c54, #176b87, #159b9b
     );
     padding: 35px;
     border-radius: 22px;
@@ -63,19 +54,18 @@ st.markdown("""
 }
 
 .hero h1 {
-    color: white;
+    color: white !important;
     font-size: 34px;
     font-weight: 800;
-    margin-bottom: 10px;
+    margin: 0 0 15px 0;
 }
 
 .hero p {
     color: #d9f3f5;
     font-size: 15px;
-    margin-bottom: 5px;
+    margin: 7px 0;
 }
 
-/* Metric cards */
 div[data-testid="stMetric"] {
     background: white;
     padding: 20px;
@@ -100,7 +90,6 @@ div[data-testid="stMetricValue"] {
     font-weight: 800;
 }
 
-/* Tabs */
 button[data-baseweb="tab"] {
     font-weight: 700;
     color: #527087;
@@ -111,7 +100,6 @@ button[data-baseweb="tab"][aria-selected="true"] {
     color: #087e8b;
 }
 
-/* Headings */
 h1, h2, h3 {
     color: #153b5b;
     font-weight: 750;
@@ -123,12 +111,10 @@ h2 {
     margin-top: 25px;
 }
 
-/* Alerts */
 div[data-testid="stAlert"] {
     border-radius: 13px;
 }
 
-/* Dataframe */
 div[data-testid="stDataFrame"] {
     background: white;
     border-radius: 14px;
@@ -136,18 +122,15 @@ div[data-testid="stDataFrame"] {
     border: 1px solid #e2edf5;
 }
 
-/* Input */
 div[data-baseweb="input"],
 div[data-baseweb="select"] {
     border-radius: 10px;
 }
 
-/* Dividers */
 hr {
     border-color: #dce8ef;
 }
 
-/* Footer */
 .footer {
     text-align: center;
     color: #8295a5;
@@ -156,7 +139,6 @@ hr {
     margin-top: 35px;
 }
 
-/* Mobile */
 @media (max-width: 768px) {
     .hero {
         padding: 23px;
@@ -171,38 +153,29 @@ hr {
         padding-right: 1rem;
     }
 }
-
 </style>
-""", unsafe_allow_html=True)
+"""), unsafe_allow_html=True)
 
 
 # ==========================================
 # 3. HEADER
 # ==========================================
 
-st.markdown("""
+st.markdown(textwrap.dedent("""
 <div class="hero">
-    <h1>🌫️ Bangkok Air Quality</h1>
-
-    <p style="font-size:21px; font-weight:600;">
-        ระบบพยากรณ์ค่าฝุ่น PM2.5 ล่วงหน้า 1 วัน
-    </p>
-
-    <p>
-        AI & Sequential Learning Dashboard
-    </p>
-
-    <p>
-        LSTM • GRU • Moving Average • Naive
-    </p>
-
-    <p>📍 กรุงเทพมหานคร ประเทศไทย</p>
+<h1>🌫️ Bangkok Air Quality</h1>
+<p style="font-size:21px; font-weight:600;">
+ระบบพยากรณ์ค่าฝุ่น PM2.5 ล่วงหน้า 1 วัน
+</p>
+<p>AI & Sequential Learning Dashboard</p>
+<p>LSTM • GRU • Moving Average • Naive</p>
+<p>📍 กรุงเทพมหานคร ประเทศไทย</p>
 </div>
-""", unsafe_allow_html=True)
+"""), unsafe_allow_html=True)
 
 
 # ==========================================
-# 4. LOAD MODEL AND DATA
+# 4. LOAD MODEL
 # ==========================================
 
 with open("meta.json", encoding="utf-8") as f:
@@ -210,8 +183,14 @@ with open("meta.json", encoding="utf-8") as f:
 
 model = st.cache_resource(keras.models.load_model)("model.keras")
 
-today = datetime.now(ZoneInfo("Asia/Bangkok")).date()
+today = datetime.now(
+    ZoneInfo("Asia/Bangkok")
+).date()
 
+
+# ==========================================
+# 5. RECENT DATA
+# ==========================================
 
 @st.cache_data(ttl=3600)
 def recent(day):
@@ -223,7 +202,7 @@ def recent(day):
 
 
 # ==========================================
-# 5. PM2.5 LEVEL
+# 6. PM2.5 LEVEL
 # ==========================================
 
 def level(v):
@@ -235,12 +214,11 @@ def level(v):
         return "ปานกลาง", "info"
     if v <= 75:
         return "เริ่มมีผลกระทบต่อสุขภาพ", "warning"
-
     return "มีผลกระทบต่อสุขภาพ", "error"
 
 
 # ==========================================
-# 6. FETCH RECENT DATA
+# 7. FETCH DATA
 # ==========================================
 
 try:
@@ -249,7 +227,6 @@ try:
 except Exception:
     st.error("ดึงข้อมูลไม่สำเร็จ โปรดลองใหม่ภายหลัง")
     st.stop()
-
 
 w = meta["window"]
 cols = meta["features"]
@@ -260,7 +237,7 @@ if len(rec) < w + 5:
 
 
 # ==========================================
-# 7. LOAD HISTORICAL DATA
+# 8. HISTORICAL DATA
 # ==========================================
 
 hist = None
@@ -283,16 +260,15 @@ else:
 
 
 # ==========================================
-# 8. FORECAST FUNCTION
+# 9. FORECAST
 # ==========================================
 
 @st.cache_data(ttl=3600)
 def build(d):
 
-    """พยากรณ์ทุกวันที่มีข้อมูลย้อนหลังครบ + วันถัดไป"""
-
     Z = np.stack([
-        (d[c].to_numpy() - meta["mean"][c]) / meta["std"][c]
+        (d[c].to_numpy() - meta["mean"][c]) /
+        meta["std"][c]
         for c in cols
     ], axis=1)
 
@@ -337,7 +313,7 @@ MODEL = f"โมเดล ({meta['best']})"
 
 
 # ==========================================
-# 9. DATA PERIOD
+# 10. DATA PERIOD
 # ==========================================
 
 def period(day):
@@ -375,7 +351,7 @@ def period(day):
 
 
 # ==========================================
-# 10. NAVIGATION TABS
+# 11. TABS
 # ==========================================
 
 tab1, tab2, tab3 = st.tabs([
@@ -414,7 +390,6 @@ with tab1:
 
     st.subheader("📊 ภาพรวมคุณภาพอากาศ")
 
-    # Metric cards
     a, b, c, d = st.columns(4)
 
     a.metric(
@@ -424,7 +399,8 @@ with tab1:
 
     b.metric(
         "ค่าฝุ่นจริง",
-        f"{actual:.1f} µg/m³" if has_actual else "ยังไม่มีข้อมูล"
+        f"{actual:.1f} µg/m³"
+        if has_actual else "ยังไม่มีข้อมูล"
     )
 
     c.metric(
@@ -438,8 +414,6 @@ with tab1:
         if has_actual
         else f"±{test['MAE']:.1f} µg/m³"
     )
-
-    st.write("")
 
     name, kind = level(pred)
 
@@ -455,9 +429,7 @@ with tab1:
 
     st.divider()
 
-    # ======================================
     # ORIGINAL LINE CHART
-    # ======================================
 
     st.subheader("📈 กราฟเปรียบเทียบค่าฝุ่น PM2.5")
 
@@ -493,7 +465,6 @@ with tab1:
 
     win["เกณฑ์มาตรฐาน 37.5"] = 37.5
 
-    # ใช้กราฟเดิม ไม่เปลี่ยนรูปแบบ
     st.line_chart(win, height=350)
 
     st.caption(
@@ -503,9 +474,7 @@ with tab1:
 
     st.divider()
 
-    # ======================================
     # ERROR METRICS
-    # ======================================
 
     done = win.dropna(subset=["ค่าจริง"])
 
@@ -521,14 +490,13 @@ with tab1:
         st.subheader("📉 ผลการวัดความคลาดเคลื่อน")
 
         st.caption(
-            "เปรียบเทียบความผิดพลาดของโมเดล "
-            "และ Naive ยิ่งค่าต่ำยิ่งดี"
+            "เปรียบเทียบความผิดพลาดของโมเดลและ Naive "
+            "ยิ่งค่าต่ำยิ่งดี"
         )
 
         m1, m2, m3, m4 = st.columns(4)
 
         m1.metric("MAE โมเดล", f"{e_m.mean():.2f}")
-
         m2.metric("MAE Naive", f"{e_n.mean():.2f}")
 
         m3.metric(
@@ -544,11 +512,9 @@ with tab1:
         st.subheader("📊 กราฟความคลาดเคลื่อนรายวัน")
 
         st.caption(
-            "แสดงความแตกต่างระหว่างค่าจริงกับค่าที่พยากรณ์ "
-            "เพื่อเปรียบเทียบความแม่นยำ"
+            "แสดงความแตกต่างระหว่างค่าจริงกับค่าที่พยากรณ์"
         )
 
-        # ใช้กราฟเดิม
         st.line_chart(
             pd.DataFrame({
                 "โมเดล": e_m,
@@ -567,16 +533,11 @@ with tab1:
 
     st.divider()
 
-    # ======================================
     # INPUT DATA TABLE
-    # ======================================
 
     st.subheader("📋 ข้อมูลย้อนหลังที่ใช้ในการพยากรณ์")
 
-    st.caption(
-        "แสดงข้อมูล 7 วันก่อนวันที่เลือก "
-        "ซึ่งเป็นส่วนหนึ่งของข้อมูลที่ใช้ประกอบการพยากรณ์"
-    )
+    st.caption("แสดงข้อมูล 7 วันก่อนวันที่เลือก")
 
     wt = df.loc[
         :sel - timedelta(days=1)
@@ -610,7 +571,7 @@ with tab2:
 
     st.caption(
         "เปรียบเทียบประสิทธิภาพของแต่ละวิธี "
-        "โดยใช้ค่าความคลาดเคลื่อน MAE และ RMSE"
+        "โดยใช้ค่า MAE และ RMSE"
     )
 
     rows = [
@@ -630,11 +591,6 @@ with tab2:
 
     st.subheader("📋 ตารางเปรียบเทียบผลการทดลอง")
 
-    st.caption(
-        "แสดงค่าความคลาดเคลื่อนของทุกวิธี "
-        "ทั้งชุด Validation และชุดทดสอบ"
-    )
-
     st.dataframe(
         res.round(2),
         use_container_width=True
@@ -649,7 +605,8 @@ with tab2:
         "ค่าที่ต่ำกว่าแสดงถึงความคลาดเคลื่อนที่น้อยกว่า"
     )
 
-    # ใช้กราฟแท่งเดิม
+    # ORIGINAL BAR CHART
+
     st.bar_chart(
         res[["MAE (ทดสอบ)", "RMSE (ทดสอบ)"]],
         height=350
@@ -658,7 +615,6 @@ with tab2:
     st.divider()
 
     naive = meta["metrics"]["Naive"]["test"]
-
     mine = test
 
     st.info(
@@ -675,11 +631,6 @@ with tab2:
 
         st.subheader("📈 ค่าจริงกับค่าพยากรณ์บนชุดทดสอบ")
 
-        st.caption(
-            "ภาพแสดงผลการพยากรณ์เทียบกับข้อมูลจริง "
-            "ในช่วงทดสอบของโมเดล"
-        )
-
         st.image(
             "test_forecast.png",
             use_container_width=True
@@ -694,85 +645,80 @@ with tab3:
 
     st.subheader("ℹ️ เกี่ยวกับโครงงาน")
 
-    st.markdown("""
-    ### 🎯 ปัญหาและความสำคัญ
+    st.markdown(textwrap.dedent("""
+### 🎯 ปัญหาและความสำคัญ
 
-    ฝุ่น PM2.5 ส่งผลกระทบต่อสุขภาพของประชาชน
-    การพยากรณ์ค่าฝุ่นล่วงหน้าช่วยให้สามารถวางแผน
-    การทำกิจกรรมกลางแจ้งได้อย่างเหมาะสม
+ฝุ่น PM2.5 ส่งผลกระทบต่อสุขภาพของประชาชน
+การพยากรณ์ค่าฝุ่นล่วงหน้าช่วยให้สามารถวางแผน
+การทำกิจกรรมกลางแจ้งได้อย่างเหมาะสม
 
-    ---
+---
 
-    ### 📂 แหล่งข้อมูล
+### 📂 แหล่งข้อมูล
 
-    PM2.5 และสภาพอากาศ ได้แก่ อุณหภูมิ ความชื้น
-    ปริมาณฝน และความเร็วลม รายชั่วโมงของกรุงเทพฯ
-    จาก Open-Meteo และนำมาเฉลี่ยเป็นรายวัน
+PM2.5 และสภาพอากาศ ได้แก่ อุณหภูมิ ความชื้น
+ปริมาณฝน และความเร็วลม รายชั่วโมงของกรุงเทพฯ
+จาก Open-Meteo และนำมาเฉลี่ยเป็นรายวัน
 
-    ตั้งแต่วันที่ 5 สิงหาคม 2565
+ตั้งแต่วันที่ 5 สิงหาคม 2565
 
-    **หมายเหตุ:** PM2.5 เป็นค่าประมาณจากแบบจำลอง CAMS
-    ไม่ใช่ค่าจากสถานีตรวจวัดจริง
+**หมายเหตุ:** PM2.5 เป็นค่าประมาณจากแบบจำลอง CAMS
+ไม่ใช่ค่าจากสถานีตรวจวัดจริง
 
-    ---
+---
 
-    ### ⚙️ วิธีการทำงาน
+### ⚙️ วิธีการทำงาน
 
-    - ใช้ข้อมูลย้อนหลังตามจำนวนวันที่กำหนด
-      เพื่อทำนายค่าเฉลี่ย PM2.5 ของวันถัดไป
-    - แบ่งข้อมูลตามลำดับเวลา 70% / 15% / 15%
-      (Train / Validation / Test)
-    - ปรับสเกลด้วยสถิติจากชุด Train เท่านั้น
-      เพื่อป้องกัน Data Leakage
-    - ใช้ Naive และ Moving Average 7 วัน
-      เป็นวิธีพื้นฐานสำหรับเปรียบเทียบ
-    - ใช้โมเดล LSTM และ GRU
-      เปรียบเทียบทั้งข้อมูล PM2.5 อย่างเดียว
-      และข้อมูลที่เพิ่มสภาพอากาศ
-    - เลือกโมเดลที่เหมาะสมจากชุด Validation
+- ใช้ข้อมูลย้อนหลังตามจำนวนวันที่กำหนด
+  เพื่อทำนายค่าเฉลี่ย PM2.5 ของวันถัดไป
+- แบ่งข้อมูลตามลำดับเวลา 70% / 15% / 15%
+  (Train / Validation / Test)
+- ปรับสเกลด้วยสถิติจากชุด Train เท่านั้น
+  เพื่อป้องกัน Data Leakage
+- ใช้ Naive และ Moving Average 7 วัน
+  เป็นวิธีพื้นฐานสำหรับเปรียบเทียบ
+- ใช้โมเดล LSTM และ GRU
+  เปรียบเทียบทั้งข้อมูล PM2.5 อย่างเดียว
+  และข้อมูลที่เพิ่มสภาพอากาศ
+- เลือกโมเดลที่เหมาะสมจากชุด Validation
 
-    ---
+---
 
-    ### ⚠️ ข้อจำกัดของโครงงาน
+### ⚠️ ข้อจำกัดของโครงงาน
 
-    - ฝึกโมเดลเพียงครั้งเดียว (Seed เดียว)
-      ผลลัพธ์อาจมีความผันผวน
-    - ชุดข้อมูลทดสอบมีจำนวนวันจำกัด
-    - ไม่ได้นำข้อมูลแหล่งกำเนิดฝุ่น
-      เช่น จุดความร้อนหรือการจราจรมาใช้
-    - ข้อมูลสภาพอากาศช่วงล่าสุดมาจาก API
-      คนละตัวกับช่วงที่ใช้ฝึกโมเดล
-      จึงอาจมีความแตกต่างเล็กน้อย
+- ฝึกโมเดลเพียงครั้งเดียว (Seed เดียว)
+  ผลลัพธ์อาจมีความผันผวน
+- ชุดข้อมูลทดสอบมีจำนวนวันจำกัด
+- ไม่ได้นำข้อมูลแหล่งกำเนิดฝุ่น
+  เช่น จุดความร้อนหรือการจราจรมาใช้
+- ข้อมูลสภาพอากาศช่วงล่าสุดมาจาก API
+  คนละตัวกับช่วงที่ใช้ฝึกโมเดล
+  จึงอาจมีความแตกต่างเล็กน้อย
 
-    ---
+---
 
-    ### 🛡️ Responsible AI
+### 🛡️ Responsible AI
 
-    ค่าที่แสดงเป็นเพียงการประมาณจากแบบจำลอง
-    ไม่ควรใช้แทนประกาศอย่างเป็นทางการ
-    ของกรมควบคุมมลพิษ
+ค่าที่แสดงเป็นเพียงการประมาณจากแบบจำลอง
+ไม่ควรใช้แทนประกาศอย่างเป็นทางการ
+ของกรมควบคุมมลพิษ
 
-    โมเดลอาจพลาดเหตุการณ์ที่ค่าฝุ่นเพิ่มสูงขึ้น
-    อย่างกะทันหันได้
-    """)
+โมเดลอาจพลาดเหตุการณ์ที่ค่าฝุ่นเพิ่มสูงขึ้น
+อย่างกะทันหันได้
+"""))
 
 
 # ==========================================
-# 11. FOOTER
+# 12. FOOTER
 # ==========================================
 
-st.markdown("""
+st.markdown(textwrap.dedent("""
 <hr>
-
 <div class="footer">
-    🌫️ Bangkok PM2.5 Forecast Dashboard
-
-    <br>
-
-    Sequential Learning Project
-
-    <br>
-
-    Educational Purpose Only © 2026
+🌫️ Bangkok PM2.5 Forecast Dashboard
+<br>
+Sequential Learning Project
+<br>
+Educational Purpose Only © 2026
 </div>
-""", unsafe_allow_html=True)
+"""), unsafe_allow_html=True)
