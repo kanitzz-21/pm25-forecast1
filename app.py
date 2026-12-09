@@ -106,7 +106,12 @@ with tab1:
     if tag:
         getattr(st, tag[0])(tag[1])
 
-    days = st.select_slider("ช่วงกราฟย้อนหลังจากวันที่เลือก (วัน)", options=[14, 30, 60, 90, 180, 365], value=30)
+    max_days = (sel - bt.index[0]).days
+    if max_days > 14:
+        days = st.slider("ช่วงกราฟย้อนหลังจากวันที่เลือก (วัน)", min_value=14, max_value=max_days,
+                         value=min(30, max_days))
+    else:
+        days = max_days
     win = bt.loc[max(bt.index[0], sel - timedelta(days=days)):sel].copy()
     win = win.rename(columns={"โมเดล": MODEL, "Naive": "Naive (ค่าเมื่อวาน)"})
     win["เกณฑ์มาตรฐาน 37.5"] = 37.5
